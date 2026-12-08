@@ -12,18 +12,39 @@
     var stacks = filas.Select(f => f.Dimensiones[dimS]).DistinctBy(d => d.Clave).OrderBy(d => d.Clave, StringComparer.Ordinal).ToList();
     decimal Valor(string cat, string stack) => filas.Where(f => f.Dimensiones[dimX].Clave == cat && f.Dimensiones[dimS].Clave == stack).Sum(f => f.Valor!.Value);
     var (_, maxTotal, ticks) = Escala.Bonita(0m, cats.Count == 0 ? 1m : Math.Max(1m, cats.Max(c => stacks.Sum(s => Math.Max(0m, Valor(c, s.Clave))))));
-    const double W = 640, H = 240, ML = 64, MR = 14, MT = 14, MB = 30;
-    var ancho = cats.Count == 0 ? 0 : (W - ML - MR) / cats.Count;
     string F(double d) => d.ToString("0.#", CultureInfo.InvariantCulture);
 }
 <figure class="grafico">
-    <svg viewBox="0 0 @W @H" role="img" aria-labelledby="t-@Datos.Widget">
-        <title id="t-@Datos.Widget">@Datos.Titulo</title>
+    @foreach (var compacto in new[] { false, true })
+    {
+    var clase = compacto ? "lienzo lienzo-compacto" : "lienzo lienzo-amplio";
+    var sfx = compacto ? "-m" : "";
+    var idT = $"t-{Datos.Widget}{sfx}";
+    var idD = $"d-{Datos.Widget}{sfx}";   // ids únicos: el lienzo compacto lleva el sufijo -m
+    var W = compacto ? 360.0 : (double)Math.Clamp(Columnas * 100, 480, 960);   // el amplio conserva un tamaño legible según el ancho del widget
+    var H = compacto ? 220.0 : 240.0;
+    var ML = compacto ? 46.0 : 64.0;
+    var MR = compacto ? 10.0 : 14.0;
+    const double MT = 14, MB = 30;
+    var ancho = cats.Count == 0 ? 0 : (W - ML - MR) / cats.Count;
+    var paso = compacto ? Math.Max(1, (int)Math.Ceiling(cats.Count / 4.0)) : 1;   // compacto: como máximo 4 etiquetas en el eje X
+    Func<int, bool> Muestra = i => paso == 1 || i % paso == 0 || i == cats.Count - 1 && cats.Count - 1 - (cats.Count - 1) / paso * paso >= paso / 2;
+    <div class="@clase">
+    <svg viewBox="0 0 @W @H" role="img" aria-labelledby="@idT">
+        <title id="@idT">@Datos.Titulo</title>
         @foreach (var v in ticks)
         {
             var y = MT + (double)(maxTotal - v) / (double)maxTotal * (H - MT - MB);
             <line x1="@F(ML)" x2="@F(W - MR)" y1="@F(y)" y2="@F(y)" class="eje" />
             @Svg.Texto(F(ML - 6), F(y + 4), "end", "etiqueta", Formato.Corto(v, resultado.Unidad))
+        }
+        @* Zonas de lectura (debajo de los segmentos, que conservan su propio tooltip): total y desglose de la columna. *@
+        @for (var i = 0; i < cats.Count; i++)
+        {
+            var totalCol = stacks.Sum(st => Math.Max(0m, Valor(cats[i], st.Clave)));
+            <rect class="zona" x="@F(ML + i * ancho)" y="@F(MT)" width="@F(ancho)" height="@F(H - MT - MB)" fill="transparent">
+                <title>@etqCat[cats[i]] · Total: @Formato.Valor(totalCol, resultado.Unidad)@string.Concat(stacks.Select(st => " · " + st.Etiqueta + ": " + Formato.Valor(Math.Max(0m, Valor(cats[i], st.Clave)), resultado.Unidad)))</title>
+            </rect>
         }
         @for (var i = 0; i < cats.Count; i++)
         {
@@ -35,13 +56,18 @@
                 if (v == 0) continue;
                 var alto = (double)(v / maxTotal) * (H - MT - MB);
                 baseY -= alto;
-                <rect x="@F(x)" y="@F(baseY)" width="@F(ancho * 0.7)" height="@F(alto)" fill="@Paleta.De(s)">
+                <rect x="@F(x)" y="@F(baseY)" width="@F(ancho * 0.7)" height="@F(alto)" fill="@Paleta.De(s)" stroke="#fff" stroke-width="1">
                     <title>@etqCat[cats[i]] · @stacks[s].Etiqueta: @Formato.Valor(v, resultado.Unidad)</title>
                 </rect>
             }
-            @Svg.Texto(F(ML + i * ancho + ancho / 2), F(H - 8), "middle", "etiqueta", etqCat[cats[i]])
+            if (Muestra(i))
+            {
+                @Svg.Texto(F(ML + i * ancho + ancho / 2), F(H - 8), "middle", "etiqueta", etqCat[cats[i]])
+            }
         }
     </svg>
+    </div>
+    }
     <figcaption class="leyenda">
         @for (var s = 0; s < stacks.Count; s++)
         {
@@ -64,4 +90,6 @@
 
 @code {
     [Parameter, EditorRequired] public DatosWidget Datos { get; set; } = default!;
+    /// <summary>Columnas de la grilla que ocupa el widget (define el ancho del viewBox).</summary>
+    [Parameter] public int Columnas { get; set; } = 6;
 }

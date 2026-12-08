@@ -10,19 +10,31 @@
     var unidad = series[0].Resultado.Unidad;
     var rellenaCeros = unidad is Unidades.Pesos or Unidades.Unidades_;
     var valores = series.Select(s => categorias.Select(c => s.Resultado.Filas.FirstOrDefault(f => f.Dimensiones[dim].Clave == c) is { } f ? f.Valor : (rellenaCeros ? 0m : (decimal?)null)).ToList()).ToList();
+    string F(double d) => d.ToString("0.#", CultureInfo.InvariantCulture);
     var todos = valores.SelectMany(v => v).Where(v => v is not null).Select(v => v!.Value).ToList();
-    const double W = 640, H = 240, ML = 64, MR = 14, MT = 14, MB = 30;
-    var (min, max, ticks) = Escala.Bonita(todos.Count == 0 ? 0m : Math.Min(0m, todos.Min()), todos.Count == 0 ? 1m : todos.Max());
-    double X(int i) => categorias.Count == 1 ? ML + (W - ML - MR) / 2 : ML + i * (W - ML - MR) / (categorias.Count - 1);
-    double Y(decimal v) => MT + (double)(max - v) / (double)(max - min) * (H - MT - MB);
-    var paso = Math.Max(1, (int)Math.Ceiling(categorias.Count / 8.0));
-    // si la última categoría no cae en el paso se muestra igual (es la más reciente)
-    bool Muestra(int i) => i % paso == 0 || i == categorias.Count - 1 && categorias.Count - 1 - (categorias.Count - 1) / paso * paso >= paso / 2;
 }
 <figure class="grafico">
-    <svg viewBox="0 0 @W @H" role="img" aria-labelledby="t-@Datos.Widget d-@Datos.Widget">
-        <title id="t-@Datos.Widget">@Datos.Titulo</title>
-        <desc id="d-@Datos.Widget">Gráfico de líneas: @string.Join("; ", series.Select(s => s.Resultado.Nombre)) por @dim.Replace('_', ' ').</desc>
+    @foreach (var compacto in new[] { false, true })
+    {
+    var clase = compacto ? "lienzo lienzo-compacto" : "lienzo lienzo-amplio";
+    var sfx = compacto ? "-m" : "";
+    var idT = $"t-{Datos.Widget}{sfx}";
+    var idD = $"d-{Datos.Widget}{sfx}";   // ids únicos: el lienzo compacto lleva el sufijo -m
+    var W = compacto ? 360.0 : (double)Math.Clamp(Columnas * 100, 480, 960);   // el amplio conserva un tamaño legible según el ancho del widget
+    var H = compacto ? 220.0 : 240.0;
+    var ML = compacto ? 46.0 : 64.0;
+    var MR = compacto ? 10.0 : 14.0;
+    const double MT = 22, MB = 30;   // MT 22: deja sitio a la etiqueta del último valor
+    var (min, max, ticks) = Escala.Bonita(todos.Count == 0 ? 0m : Math.Min(0m, todos.Min()), todos.Count == 0 ? 1m : todos.Max(), compacto ? 3 : 4);
+    Func<int, double> X = i => categorias.Count == 1 ? ML + (W - ML - MR) / 2 : ML + i * (W - ML - MR) / (categorias.Count - 1);
+    Func<decimal, double> Y = v => MT + (double)(max - v) / (double)(max - min) * (H - MT - MB);
+    var paso = Math.Max(1, (int)Math.Ceiling(categorias.Count / (compacto ? 4.0 : 8.0)));
+    // si la última categoría no cae en el paso se muestra igual (es la más reciente)
+    Func<int, bool> Muestra = i => i % paso == 0 || i == categorias.Count - 1 && categorias.Count - 1 - (categorias.Count - 1) / paso * paso >= paso / 2;
+    <div class="@clase">
+    <svg viewBox="0 0 @W @H" role="img" aria-labelledby="@idT @idD">
+        <title id="@idT">@Datos.Titulo</title>
+        <desc id="@idD">Gráfico de líneas: @string.Join("; ", series.Select(s => s.Resultado.Nombre)) por @dim.Replace('_', ' ').</desc>
         @foreach (var v in ticks)
         {
             var y = Y(v);
@@ -34,24 +46,55 @@
             if (!Muestra(i)) continue;
             @Svg.Texto(X(i).ToString("0.#", CultureInfo.InvariantCulture), (H - 8).ToString(CultureInfo.InvariantCulture), Escala.Ancla(i, categorias.Count), "etiqueta", etiquetas[categorias[i]])
         }
+        @if (series.Count == 1 && min >= 0 && categorias.Count > 1 && valores[0].All(v => v is not null))   // con varias series el área tiñe las otras líneas
+        {
+            var idGrad = $"g-{Datos.Dashboard}-{Datos.Widget}{sfx}";
+            var area = "M" + string.Join(" L", Enumerable.Range(0, categorias.Count).Select(i => $"{F(X(i))},{F(Y(valores[0][i]!.Value))}"))
+                     + $" L{F(X(categorias.Count - 1))},{F(Y(min))} L{F(X(0))},{F(Y(min))} Z";
+            <defs>
+                <linearGradient id="@idGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="@Paleta.De(0)" stop-opacity="0.18" />
+                    <stop offset="1" stop-color="@Paleta.De(0)" stop-opacity="0" />
+                </linearGradient>
+            </defs>
+            <path d="@area" fill="url(#@idGrad)" aria-hidden="true" />
+        }
         @for (var s = 0; s < series.Count; s++)
         {
+            var ultimo = valores[s].FindLastIndex(v => v is not null);
             var puntos = new List<string>();
             for (var i = 0; i < categorias.Count; i++)
                 if (valores[s][i] is { } v) puntos.Add($"{X(i).ToString("0.#", CultureInfo.InvariantCulture)},{Y(v).ToString("0.#", CultureInfo.InvariantCulture)}");
             if (puntos.Count > 1)
             {
-                <polyline points="@string.Join(' ', puntos)" fill="none" stroke="@Paleta.De(s)" stroke-width="2.5" />
+                <polyline points="@string.Join(' ', puntos)" fill="none" stroke="@Paleta.De(s)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
             }
             for (var i = 0; i < categorias.Count; i++)
             {
                 if (valores[s][i] is not { } v) continue;
-                <circle cx="@X(i).ToString("0.#", CultureInfo.InvariantCulture)" cy="@Y(v).ToString("0.#", CultureInfo.InvariantCulture)" r="4" fill="@Paleta.De(s)">
+                var esUltimo = i == ultimo;
+                <circle cx="@X(i).ToString("0.#", CultureInfo.InvariantCulture)" cy="@Y(v).ToString("0.#", CultureInfo.InvariantCulture)" r="@(esUltimo ? "4.5" : "3")" fill="@Paleta.De(s)" stroke="@(esUltimo ? "#fff" : null)" stroke-width="@(esUltimo ? "2" : null)">
                     <title>@series[s].Resultado.Nombre · @etiquetas[categorias[i]]: @Formato.Valor(v, series[s].Resultado.Unidad)</title>
                 </circle>
+                if (esUltimo && s == 0)
+                {
+                    @Svg.Texto(F(X(i)), F(Y(v) - 10), i == categorias.Count - 1 ? "end" : "middle", "etiqueta valor", Formato.Corto(v, unidad))
+                }
             }
         }
+        @* Zonas de lectura: una banda vertical por categoría encima de los puntos; su <title> lista todas las series. *@
+        @for (var i = 0; i < categorias.Count; i++)
+        {
+            var semiancho = (W - ML - MR) / Math.Max(1, categorias.Count - 1) / 2;
+            var x0 = Math.Max(ML, X(i) - semiancho);
+            var x1 = Math.Min(W - MR, X(i) + semiancho);
+            <rect class="zona" x="@F(x0)" y="@F(MT)" width="@F(x1 - x0)" height="@F(H - MT - MB)" fill="transparent">
+                <title>@etiquetas[categorias[i]]@string.Concat(series.Select((sr, k) => " · " + sr.Resultado.Nombre + ": " + Formato.Valor(valores[k][i], sr.Resultado.Unidad)))</title>
+            </rect>
+        }
     </svg>
+    </div>
+    }
     @if (series.Count > 1)
     {
         <figcaption class="leyenda">
@@ -77,4 +120,6 @@
 
 @code {
     [Parameter, EditorRequired] public DatosWidget Datos { get; set; } = default!;
+    /// <summary>Columnas de la grilla que ocupa el widget (define el ancho del viewBox).</summary>
+    [Parameter] public int Columnas { get; set; } = 6;
 }

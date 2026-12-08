@@ -104,6 +104,21 @@ public class DashboardsWebTests(BaseDeDatosFixture bd) : IAsyncLifetime
         Assert.Contains("role=\"img\"", html);
         Assert.Contains("<details class=\"datos\">", html);
         Assert.Contains("<th scope=\"row\">2026-01</th>", html);
+        Assert.Contains("class=\"kpi-tendencia\"", html);   // UI-02: mini-tendencia del KPI
+        Assert.DoesNotContain("linearGradient", html);       // UI-04: con 3 series no hay área bajo la línea
+        Assert.Matches(@"js/graficos(\.[A-Za-z0-9]+)?\.js", html);   // UI-03: tooltips (mejora progresiva)
+        Assert.Contains("class=\"zona\"", html);
+        Assert.Contains("2026-01 · Ingresos: $ 1.000 · Costos y gastos: $ 500 · Utilidad del periodo: $ 500", html);   // zona: todas las series
+        // marca del landing (UI-01)
+        Assert.Matches(@"css/tokens(\.[A-Za-z0-9]+)?\.css", html);   // @Assets agrega huella al nombre
+        Assert.Contains("class=\"navbar barra-app", html);
+        Assert.Contains("id=\"menu-app\"", html);              // UI-05: menú plegable sin JS
+        Assert.Contains("btn-outline-light", html);
+        Assert.Contains("viewBox=\"0 0 800 240\"", html);      // UI-05: línea de 8 columnas
+        Assert.Contains("viewBox=\"0 0 360 220\"", html);      // UI-06: lienzo compacto para el celular
+        Assert.Contains("class=\"lienzo lienzo-compacto\"", html);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "<details class=\"datos\">"));   // «Ver los datos» una sola vez (fuera de los dos lienzos)
+        Assert.Contains("un producto de Procesos En Línea", html);
     }
 
     [Fact]
@@ -114,6 +129,27 @@ public class DashboardsWebTests(BaseDeDatosFixture bd) : IAsyncLifetime
         Assert.Contains("$ 2.000", html);
         Assert.Contains("+100 %", html);            // frente a enero
         Assert.Contains("frente al periodo anterior", html);
+    }
+
+    [Fact]
+    public async Task El_margen_se_compara_en_puntos_porcentuales_y_no_en_porcentaje_relativo()
+    {
+        var n = await ComoAsync(_admin!);
+        var (_, html, _) = await n.IrAsync("/d/financiero.gerencial?desde=2026-02&hasta=2026-02");
+        Assert.Contains("+50 pts", html);           // margen: 50 % (enero) → 100 % (febrero)
+        Assert.Contains("frente al periodo anterior (50,0 %)", html);
+    }
+
+    [Fact]
+    public async Task La_cascada_tiene_conectores_y_la_dona_su_rotulo_de_total()
+    {
+        var n = await ComoAsync(_admin!);
+        var (_, pyg, _) = await n.IrAsync("/d/financiero.pyg?desde=2026-01&hasta=2026-02");
+        Assert.Contains("class=\"conector\"", pyg);
+        Assert.Contains("viewBox=\"0 0 600 240\"", pyg);   // UI-05: cascada de 6 columnas
+        Assert.Contains("linearGradient", pyg);   // «Utilidad por periodo»: una sola serie, con área
+        var (_, fe, _) = await n.IrAsync("/d/ciclo_ingreso.fe_rips?desde=2026-01&hasta=2026-02");
+        Assert.Contains("dona-rotulo", fe);
     }
 
     [Fact]
