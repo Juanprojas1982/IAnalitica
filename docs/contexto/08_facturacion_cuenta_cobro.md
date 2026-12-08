@@ -351,7 +351,7 @@ Hoy el worker solo consume la cola y no tiene programador [H]. Se agrega `src/IA
 
 ## 35. Plan de implementación (Sonnet) y decisiones
 
-Cada paso es un PR, compila sin advertencias y trae sus pruebas (regla 0.7). Antes de editar un símbolo existente se corre `impact` de GitNexus, y antes del commit `detect_changes` (CLAUDE.md).
+Cada paso es un PR, compila sin advertencias y trae sus pruebas (regla 0.7). Antes de editar un símbolo existente se analizan sus referencias con SharpLens, y antes del commit se compila y se corren las pruebas afectadas (CLAUDE.md).
 
 | # | Paso | Archivos (capa) | Pruebas |
 |---|---|---|---|

@@ -8,6 +8,13 @@
         "dotnet-ef"
       ],
       "rollForward": false
+    },
+    "sharplensmcp": {
+      "version": "1.6.4",
+      "commands": [
+        "sharplens"
+      ],
+      "rollForward": false
     }
   }
 }

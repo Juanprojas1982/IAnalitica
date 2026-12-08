@@ -93,7 +93,7 @@ Aprobadas el 2026-11-16 y registradas en `06` §12. Lo que una decisión no dice
 | Confirmación regulatoria | Circulares de precios, Res. 1604/2013, plazos | Área regulatoria | PL-13 C |
 
 ## Reglas para quien implemente (además de `01` §0)
-- Antes de editar cualquier símbolo: `impact` de GitNexus (upstream) y reportar riesgo; HIGH/CRITICAL se avisa antes de tocar. Antes de commit: `detect-changes --scope all`. Cada plan lista los símbolos a analizar.
+- Antes de editar cualquier símbolo: referencias y llamadores con SharpLens (`find_references`/`find_callers`) y reportar riesgo antes de tocar. Antes de commit: build sin advertencias y pruebas afectadas (CLAUDE.md). Cada plan lista los símbolos a analizar.
 - Nunca editar un script DbUp aplicado: script nuevo con el número indicado. Vistas con `CREATE OR ALTER` **sin quitar columnas**.
 - Procedimientos `etl.usp_Procesar*`: copiar el patrón de `etl.usp_ProcesarFacturas` (`0160_ingesta.sql`): tabla temporal con `COLLATE DATABASE_DEFAULT`, validación por fila con primera causa, `etl.Rechazo` sin contenido, `#ok`, una transacción, salidas `@Ins/@Upd/@Del/@Rech`.
 - Toda vista nueva expone `EmpresaId` (el motor filtra por empresa además de la RLS) y se llama `rpt.vw_*` (lista blanca por patrón en `CatalogoAnalitico`).

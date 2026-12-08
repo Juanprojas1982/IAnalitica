@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "sharplens": {
+      "type": "stdio",
+      "command": "dotnet",
+      "args": ["tool", "run", "sharplens"],
+      "env": {
+        "DOTNET_SOLUTION_PATH": "IAnalitica.sln",
+        "SHARPLENS_TIMEOUT_SECONDS": "120"
+      }
+    }
+  }
+}
