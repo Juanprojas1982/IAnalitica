@@ -33,6 +33,8 @@ public static class ComposicionWorker
         builder.Services.AddProcesamiento(cadenaEtl);
         // AddApplication registra TODOS los manejadores, incluidos los que solo usan el portal y la API; Development valida que se puedan construir.
         builder.Services.AddFacturacion();
+        builder.Services.ExigirAlmacenFacturacion(builder.Configuration, builder.Environment.IsDevelopment());   // el portal lee los PDF que escribe el worker
+        builder.Services.ExigirAlmacenReportes(builder.Configuration, builder.Environment.IsDevelopment());   // y descarga los reportes que genera el worker
         builder.Services.AddAuthentication();   // lo exige el SignInManager de AddInfrastructure
         builder.Services.AddSingleton<IConfiguracionPortal>(new ConfiguracionPortalWorker(builder.Configuration));
         builder.Services.AddProcesamientoFacturacion();

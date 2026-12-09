@@ -33,6 +33,8 @@ var cadena = builder.Configuration.GetConnectionString("App")
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddInfrastructure(cadena);
 builder.Services.AddFacturacion();   // cuentas de cobro, pagos y configuración comercial (08)
+builder.Services.ExigirAlmacenFacturacion(builder.Configuration, builder.Environment.IsDevelopment());   // el portal lee los PDF que escribe el worker
+builder.Services.ExigirAlmacenReportes(builder.Configuration, builder.Environment.IsDevelopment());   // y descarga los reportes que genera el worker
 builder.Services.AddCorreoSaliente(builder.Configuration, builder.Environment.IsDevelopment());   // solo para «probar conexión»; el envío lo hace el worker
 builder.Services.AddApplication(ModuloFinanciero.Ensamblado, ModuloIngreso.Ensamblado, ModuloOperacion.Ensamblado,
     ModuloFarmacia.Ensamblado, ModuloEse.Ensamblado, ModuloAuditor.Ensamblado);

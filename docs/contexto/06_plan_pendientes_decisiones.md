@@ -25,7 +25,7 @@ Parte de `docs/CONTEXTO.md` (índice). La numeración §N es global y se conserv
 7. Asistente: streaming SSE, panel `Ctrl+K`, valoración 👍/👎, evaluaciones (`ia.Modelo.EvaluacionAprobada`), caché de prompt, conteo exacto de tokens, resumen de historial, `ModeloRespaldoId`, consumo visible y alertas 70/90 %.
 8. Contrato 05: agregar `tarifas-suministros`, `catalogo-medicamentos`, `ordenes-externas`, `presupuesto-publico`, `contratos-publicos` con tablas destino (P9). Compartir DTO `Ingesta.Contracts` con el conector (NuGet privado vs copia verificada por pruebas).
 9. Selector de empresa del superadmin con motivo y registro `aud.AccesoSuperadmin` (no existe); dashboards del superadmin.
-10. Almacenamiento de reportes compartido o Blob si hay varios nodos (`Reportes:Almacen:Ruta`); llaves de Data Protection y de firma de token en Key Vault (F6).
+10. Almacenamiento de reportes compartido o Blob si hay varios nodos (`Reportes:Almacen:Ruta`; igual `Facturacion:Almacen:Ruta`; ambas ya son obligatorias fuera de Development en Web y Worker, que fallan al arrancar si faltan); llaves de Data Protection y de firma de token en Key Vault (F6).
 11. Gráficos en PDF (hoy tablas y KPI); logo en PDF; QR del 2FA.
 
 12. Facturación: paso 10 (excedente IA, script 1042) al activar la IA a clientes (D50); decisiones D49 y D45 abiertas (detalle en `08` §35).

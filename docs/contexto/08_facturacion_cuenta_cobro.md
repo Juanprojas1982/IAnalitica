@@ -232,7 +232,7 @@ public interface IRepositorioFacturacion   // Dapper con rol_app + contexto de s
   - Inserta la cuenta y sus líneas. Sin motivos de retención, llama a `usp_EmitirCuentaCobro` en la misma transacción. Con motivos, la deja en `BORRADOR` y crea las `fac.Alerta`.
   - `UX_FacCC_Periodo` es la última barrera contra duplicados.
 - `PdfCuentaCobro.cs`: QuestPDF 2026.8.0 con `LicenseType.Community`, igual que `ExportadorPdf` [H]. Solo recibe el DTO, así que no puede incluir nada que el DTO no traiga.
-- `AlmacenDocumentosDisco.cs`: raíz propia (`Facturacion:Almacen:Ruta`), sin expiración, con el control de ruta de `AlmacenReportesDisco` [H].
+- `AlmacenDocumentosDisco.cs`: raíz propia (`Facturacion:Almacen:Ruta`; por omisión la carpeta temporal `ianalitica-facturacion`, solo desarrollo; Web y Worker fallan al arrancar fuera de Development si no está configurada, porque comparten la carpeta), sin expiración, con el control de ruta de `AlmacenReportesDisco` [H].
 - **`Correo/CorreoSmtp.cs` (`ICorreoSaliente`) con MailKit.** NuGet muestra la 4.18.2 (MIT, `net10.0`, 2026-10-23) [H, consultado 2026-11-05]; la versión se confirma al instalar. Usa `SmtpClient.ConnectAsync(servidor, puerto, SecureSocketOptions, ct)`, `AuthenticateAsync`, `SendAsync(MimeMessage)` y `BodyBuilder.Attachments.Add`.
   - Clasificación de fallas: `SmtpCommandException` 5xx → permanente, 4xx → transitoria; `AuthenticationException` → permanente + alerta `SMTP_NO_CONFIGURADO`; socket o timeout → transitoria.
   - **Prohibido usar `ProtocolLogger` y registrar `ex.Message`**, porque traen direcciones. Solo se registran el tipo, el código y `EnvioId`.
