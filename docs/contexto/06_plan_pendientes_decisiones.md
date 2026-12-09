@@ -6,7 +6,7 @@ Parte de `docs/CONTEXTO.md` (índice). La numeración §N es global y se conserv
 | Fase | Estado | Criterio de aceptación | ¿Cerrado con datos reales? |
 |---|---|---|---|
 | F0 Base | ✅ | 2 empresas; `Admin{NIT}` de A no ve B | Sí (prueba automatizada) |
-| F1 Conector | ✅ simulación | JSON cuadran contra `SIPS_5` y `ESTADORESULTADOSCENTROCOSTOHORIZONTAL` | No |
+| F1 Conector | ✅ fase 1 en rama `feature/analitica-conector` de SaludIPS (2026-12-08): catálogos, asientos, facturas; simulación contra copia real OK (42 cargas, facturas cuadran contra `mFacturas`) | JSON cuadran contra `SIPS_5` y `ESTADORESULTADOSCENTROCOSTOHORIZONTAL` | Parcial: falta envío contra la API y cuadre con reportes |
 | F2 Ingesta | ✅ | 13 meses; cartera ≤ 0,5 % vs `CARTERAESTADOCUENTAEDADES` | No |
 | F3 Dashboards | ✅ parcial | Los 3 pilotos los usan | No |
 | F4 Auditor y validador | ✅ parcial | ≥ 80 % de hallazgos confirmados reales | No |
