@@ -29,6 +29,13 @@ Parte de `docs/CONTEXTO.md` (índice). La numeración §N es global y se conserv
 11. Gráficos en PDF (hoy tablas y KPI); logo en PDF; QR del 2FA.
 
 12. Facturación: paso 10 (excedente IA, script 1042) al activar la IA a clientes (D50); decisiones D49 y D45 abiertas (detalle en `08` §35).
+14. Conector SaludIPS (F1, fase 1 hecha 2026-12-08; código en el repo SaludIPS, rama `feature/analitica-conector`, PR #13; manual `SaludIPS/docs/manuales/desarrollo/conector-analitica.md`). Siguientes pasos, en orden:
+    1. Envío real contra la API: levantar `src/IAnalitica.Api` local (`Ingesta:PermitirHttp=true`), crear empresa y cliente `conector-{NIT}` (portal o migrador), `cifrar` el ClientSecret, `Analitica.UrlBase`/`ClientId`, `ModoSimulacion = NO`, `ejecutar-ahora`; revisar `etl.Carga` y `GET /v1/cargas/{id}/rechazos`.
+    2. Crear el login `analitica_lector` (`SaludIPS/scripts/sql/2026-12-08_AnaliticaLector.sql`) y repetir `ejecutar-ahora` con él (encadenamiento de propiedad sin probar).
+    3. Cuadre contra `ESTADORESULTADOSCENTROCOSTOHORIZONTAL`, `CARTERAESTADOCUENTAEDADES`, `SIPS_5`; validar `[S]`: `VrCosto`, `TipoPersona`, `pCajas.IdCuenta`, `Anulado <> 0` = anulada.
+    4. Menores diferidos de la revisión: fila `EN_CURSO` si se detiene el servicio; sin fila general si falla `/v1/estado`; `ex.Message` de `SqlException` al log/monitor; `HttpClientHandler` sin liberar; tope de 64 MB descomprimido; anulación por servicio fuera de ventana; documentar forma exacta del hash (UTF-16, sin trim); comilla en `ClaveLector`; `ejecutar-ahora` sin validar entidad ni mutex; permiso de carpeta de simulación con `LocalService`.
+    5. Fase 2: pantalla «Integración analítica» en SaludIPS, `especialidades` y entidades que la API aún rechaza (recibos, inventario, glosas, nómina, agenda…).
+    BD de prueba: `10.0.0.5/SIFacturacionApiPalermo` (P75, copia real) tiene el esquema `analitica` aplicado sin registrar en `__MigrationHistory`, los parámetros con `Habilitado = NO` y una sal de prueba; se entra con la cadena `ModelSIFacturacion` de `SaludIPSNet.Web/ConnectionStrings.config` (clave cifrada con el Cipher de SaludIPS; la autenticación de Windows falla).
 13. Landing (carpeta `landing/`): **LD-01 a LD-04 implementados el 2026-11-17** (PR 15 a 18). Quedan: LD-05 B (prueba social, tras los pilotos), probar Firefox y Safari, y resolver los 9 pendientes de `build.py --publicar` antes de publicar (7 avisos `data-provisional` por P5, P17/P11, P1, referencias normativas y caso SaludIPS; y `correoComercial`/`urlPortal` de `config.js`, por P8).
 
 ### Decisiones de diseño abiertas

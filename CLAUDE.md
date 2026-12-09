@@ -1,5 +1,5 @@
 ## Contexto del proyecto (leer primero)
-Índice: `docs/CONTEXTO.md`. Cargar solo el archivo de `docs/contexto/` que aplique al cambio; `01_reglas_arquitectura_seguridad.md` siempre. DDL: manda `database/scripts`. `docs/archivo/` es histórico (solo la spec maestra 24): no usar como fuente. Estado: F0–F5 hechas; facturación `fac` pasos 1–9 hechos (paso 10 diferido, D50); F6 despliegue sin iniciar. Hay supuestos marcados `[S]` y pendientes en `06_plan_pendientes_decisiones.md`; no inventar lo que no esté ahí.
+Índice: `docs/CONTEXTO.md`. Cargar solo el archivo de `docs/contexto/` que aplique al cambio; `01_reglas_arquitectura_seguridad.md` siempre. DDL: manda `database/scripts`. `docs/archivo/` es histórico (solo la spec maestra 24): no usar como fuente. Estado: F0–F5 hechas; facturación `fac` pasos 1–9 hechos (paso 10 diferido, D50); conector SaludIPS fase 1 hecho en el repo SaludIPS (PR Informaticaygestion/SaludIPS#13, sin fusionar; pendientes en `06` §10 punto 14); F6 despliegue sin iniciar. Hay supuestos marcados `[S]` y pendientes en `06_plan_pendientes_decisiones.md`; no inventar lo que no esté ahí.
 
 ## Análisis de código (SharpLens, MCP `sharplens`)
 
