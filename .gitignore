@@ -6,3 +6,6 @@ TestResults/
 *.swp
 appsettings.Local.json
 .env
+
+# volcados de la terminal Bash en Windows
+*.stackdump

@@ -1,9 +1,9 @@
 ## Contexto del proyecto (leer primero)
-Índice: `docs/CONTEXTO.md`. Cargar solo el archivo de `docs/contexto/` que aplique al cambio; `01_reglas_arquitectura_seguridad.md` siempre. DDL: manda `database/scripts`. `docs/archivo/` es histórico (solo la spec maestra 24): no usar como fuente. Estado: F0–F5 hechas; facturación `fac` pasos 1–9 hechos (paso 10 diferido, D50); F6 despliegue sin iniciar. Hay supuestos marcados `[S]` y pendientes en `06_plan_pendientes_decisiones.md`; no inventar lo que no esté ahí.
+Índice: `docs/CONTEXTO.md`. Cargar solo el archivo de `docs/contexto/` que aplique al cambio; `01_reglas_arquitectura_seguridad.md` siempre. DDL: manda `database/scripts`. `docs/archivo/` es histórico (solo la spec maestra 24): no usar como fuente. Estado: F0–F5 hechas; facturación `fac` pasos 1–9 hechos (paso 10 diferido, D50); conector SaludIPS fase 1 hecho en el repo SaludIPS (PR Informaticaygestion/SaludIPS#13, sin fusionar) y probado contra la API local con el login lector; siguiente: cuadre contra reportes de SaludIPS (`06` §10 punto 14.3); F6 despliegue sin iniciar. Hay supuestos marcados `[S]` y pendientes en `06_plan_pendientes_decisiones.md`; no inventar lo que no esté ahí.
 
 ## Análisis de código (SharpLens, MCP `sharplens`)
 
-Servidor Roslyn fijado en `dotnet-tools.json` (`dotnet tool restore`) y registrado en `.mcp.json`. Coordenadas **base 0** (línea y columna); se puede direccionar por nombre con `typeName`/`memberName`. Tras editar archivos con Edit/Write, llamar `sync_documents` antes de volver a consultar.
+Servidor Roslyn registrado en el registro global (user scope) de cada equipo, no en `.mcp.json`; si la solución no está cargada, llamar `load_solution` con `IAnalitica.sln`. Coordenadas **base 0** (línea y columna); se puede direccionar por nombre con `typeName`/`memberName`. Tras editar archivos con Edit/Write, llamar `sync_documents` antes de volver a consultar.
 
 **Antes de editar un símbolo C# existente**
 - Tipo o miembro: `find_references`; método: `find_callers` (resuelve despacho por interfaz, p. ej. `Mediador.RequestWrapper.Handle`). Reportar llamadores y riesgo antes de tocar.

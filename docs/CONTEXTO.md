@@ -1,6 +1,6 @@
 # IAnalitica — CONTEXTO (índice)
 
-Estado: `main` incluye F0–F5 y facturación (cuenta de cobro) pasos 1–9 (PR #8, CI 318/318); paso 10 diferido (D50); despliegue piloto sin iniciar. Actualizado: 2026-11-16.
+Estado: `main` incluye F0–F5 y facturación (cuenta de cobro) pasos 1–9 (PR #8); paso 10 diferido (D50); acabado del portal UI-01 a UI-06; pruebas 527/527 (2026-12-08: 99 dominio, 106 aplicación, 322 integración). Conector SaludIPS fase 1 implementado en el repo SaludIPS, rama `feature/analitica-conector` (PR #13 de Informaticaygestion/SaludIPS, sin fusionar), probado contra la API local el 2026-12-08; falta el cuadre contra reportes: ver `02` §16 y `06` §10 punto 14. Despliegue piloto (F6) sin iniciar. Actualizado: 2026-12-08.
 Contexto vigente para humanos y agentes de IA, partido por tema. La numeración §N es global. **Cargar solo el archivo que aplique.**
 Precedencia: este contexto → código y `database/scripts` (el DDL manda) → `docs/archivo/` (histórico, no usar como fuente).
 

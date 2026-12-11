@@ -5,8 +5,11 @@ namespace IAnalitica.Infrastructure.Facturacion;
 
 public sealed class OpcionesAlmacenFacturacion
 {
-    /// <summary>Raíz de los PDF. En Container Apps el disco no es durable: producción exige Blob (08 §34, P16).</summary>
-    public string Ruta { get; set; } = Path.Combine(AppContext.BaseDirectory, "facturacion");
+    /// <summary>
+    /// Raíz de los PDF. Por omisión, la carpeta temporal (la misma para el portal y el worker con el mismo usuario; solo desarrollo).
+    /// Fuera de Development es obligatoria <c>Facturacion:Almacen:Ruta</c> compartida. En Container Apps el disco no es durable: producción exige Blob (08 §34, P16).
+    /// </summary>
+    public string Ruta { get; set; } = Path.Combine(Path.GetTempPath(), "ianalitica-facturacion");
 }
 
 /// <summary>Almacén en disco de las cuentas de cobro: raíz propia, sin expiración, con control de ruta como <c>AlmacenReportesDisco</c>.</summary>

@@ -3,7 +3,7 @@
 
 ## Análisis de código (SharpLens, MCP `sharplens`)
 
-Servidor Roslyn fijado en `dotnet-tools.json` (`dotnet tool restore`) y registrado en `.mcp.json`. Coordenadas **base 0** (línea y columna); se puede direccionar por nombre con `typeName`/`memberName`. Tras editar archivos con Edit/Write, llamar `sync_documents` antes de volver a consultar.
+Servidor Roslyn registrado en el registro global (user scope) de cada equipo, no en `.mcp.json`; si la solución no está cargada, llamar `load_solution` con `IAnalitica.sln`. Coordenadas **base 0** (línea y columna); se puede direccionar por nombre con `typeName`/`memberName`. Tras editar archivos con Edit/Write, llamar `sync_documents` antes de volver a consultar.
 
 **Antes de editar un símbolo C# existente**
 - Tipo o miembro: `find_references`; método: `find_callers` (resuelve despacho por interfaz, p. ej. `Mediador.RequestWrapper.Handle`). Reportar llamadores y riesgo antes de tocar.

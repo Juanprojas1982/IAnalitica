@@ -149,6 +149,28 @@ public static class DependencyInjection
         return services;
     }
 
+    /// <summary>
+    /// El portal y el worker comparten la carpeta de los PDF (el worker los escribe; el portal y el envío los leen). Fuera de Development la ruta
+    /// debe configurarse: la carpeta por omisión sería distinta en cada proceso o nodo (08 §34, P16). La API no usa el almacén y no lo llama.
+    /// </summary>
+    public static IServiceCollection ExigirAlmacenFacturacion(this IServiceCollection services, IConfiguration configuracion, bool esDesarrollo)
+    {
+        if (!esDesarrollo && string.IsNullOrWhiteSpace(configuracion["Facturacion:Almacen:Ruta"]))
+            throw new InvalidOperationException("Falta Facturacion:Almacen:Ruta: el portal y el worker deben compartir la carpeta de los PDF (08 §34, P16).");
+        return services;
+    }
+
+    /// <summary>
+    /// Igual que <see cref="ExigirAlmacenFacturacion"/> para los archivos de reportes: el worker los escribe y el portal los descarga.
+    /// Fuera de Development <c>Reportes:Almacen:Ruta</c> debe configurarse; la carpeta temporal por omisión sería distinta en cada proceso o nodo (D32, pendiente 10).
+    /// </summary>
+    public static IServiceCollection ExigirAlmacenReportes(this IServiceCollection services, IConfiguration configuracion, bool esDesarrollo)
+    {
+        if (!esDesarrollo && string.IsNullOrWhiteSpace(configuracion["Reportes:Almacen:Ruta"]))
+            throw new InvalidOperationException("Falta Reportes:Almacen:Ruta: el portal y el worker deben compartir la carpeta de los reportes (D32).");
+        return services;
+    }
+
     /// <summary>Procesamiento de la facturación en el worker (generación, prevalidación y programador). Requiere <see cref="AddProcesamiento"/>.</summary>
     public static IServiceCollection AddProcesamientoFacturacion(this IServiceCollection services)
     {
@@ -159,7 +181,7 @@ public static class DependencyInjection
         services.AddSingleton<IManejadorTrabajo, ManejadorGenerarCuentasCobro>();
         services.AddSingleton<IManejadorTrabajo, ManejadorGenerarCuenta>();
         services.AddSingleton<IGeneradorPdfCuentaCobro, PdfCuentaCobro>();
-        services.AddSingleton<IAlmacenDocumentosFacturacion, AlmacenDocumentosDisco>();
+        services.TryAddSingleton<IAlmacenDocumentosFacturacion, AlmacenDocumentosDisco>();
         services.AddOptions<OpcionesAlmacenFacturacion>();
         services.AddOptions<OpcionesFacturacion>();
         services.AddSingleton<EnviosFacturacion>();
