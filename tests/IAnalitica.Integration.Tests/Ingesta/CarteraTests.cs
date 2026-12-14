@@ -103,4 +103,42 @@ public class CarteraTests(BaseDeDatosFixture bd)
         var otra = await CalcularAsync(p, "2026-03-01");
         Assert.Single(otra);
     }
+
+    [Fact]
+    public async Task Cuentas_por_cobrar_de_naturaleza_credito_restan_y_el_deterioro_queda_fuera()
+    {
+        await using var p = await NuevaEmpresaAsync(bd);
+        await p.CargarCatalogosBaseAsync();
+        await p.ProcesarAsync("cuentas", "COMPLETA", new object[]
+        {
+            new { codigo = "130605", nombre = "Giros para abono a cartera pendientes de aplicar (CR)", nivel = 6, naturaleza = "C", detalleCartera = 2, aceptaMovimiento = true },
+            new { codigo = "139905", nombre = "Deterioro de cuentas por cobrar", nivel = 6, naturaleza = "C", detalleCartera = 2, aceptaMovimiento = true },
+        });
+        await p.ProcesarAsync("asientos", "VENTANA", new[]
+        {
+            Linea("N-CXC", "FACN", "2026-01-10", "130505", 1000, 0, "P1", numDoc: "N"),
+            Linea("N-ING", "FACN", "2026-01-10", "413501", 0, 1000),
+            // giro de 300 sin factura; se aplican 100 enlazados al giro y 50 sin enlace
+            Linea("G-GIR", "GIR1", "2026-02-01", "130605", 0, 300, "P1"),
+            Linea("G-BAN", "GIR1", "2026-02-01", "111005", 300, 0),
+            Linea("G-AP1", "APL1", "2026-02-10", "130605", 100, 0, "P1", rel: "G-GIR"),
+            Linea("G-CO1", "APL1", "2026-02-10", "111005", 0, 100),
+            Linea("G-AP2", "APL2", "2026-02-11", "130605", 50, 0, "P1"),
+            Linea("G-CO2", "APL2", "2026-02-11", "111005", 0, 50),
+            // deterioro: no es un abono ni un documento
+            Linea("D-DET", "DET1", "2026-02-15", "139905", 0, 70, "P1"),
+            Linea("D-GAS", "DET1", "2026-02-15", "413501", 70, 0),
+        }, Ene1, Mar31);
+
+        var cartera = await CalcularAsync(p, "2026-03-01");
+
+        Assert.Equal(2, cartera.Count);
+        var giro = cartera.Single(x => x.Origen != "N-CXC");
+        Assert.Equal((-300m, -150m, -150m, "SIN CRUZAR", "CXC"), (giro.Original, giro.Abonos, giro.Saldo, giro.Rango, giro.Tipo));
+        Assert.Equal(850m, cartera.Sum(x => x.Saldo));
+        var arg = new { e = p.EmpresaId };
+        Assert.Equal(0m, await p.EscalarAsync<decimal>("SELECT Diferencia FROM rpt.vw_ConciliacionCartera WHERE EmpresaId = @e AND TipoCartera = 'CXC'", arg));
+        Assert.Equal(850m, await p.EscalarAsync<decimal>("SELECT SaldoLibro FROM rpt.vw_ConciliacionCartera WHERE EmpresaId = @e AND TipoCartera = 'CXC'", arg));
+        Assert.Equal(1, await p.EscalarAsync<int>("SELECT SUM(Documentos) FROM rpt.vw_AntiguedadCartera WHERE EmpresaId = @e", arg));
+    }
 }
