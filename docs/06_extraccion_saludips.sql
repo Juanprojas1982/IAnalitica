@@ -59,7 +59,7 @@ LEFT JOIN SIIFNet.TiposComprobantes b ON b.Id = t.TipoComprobanteBaseId;
 
 -- terceros (INCREMENTAL por FechaDigitacion; pacientes anonimizados)
 SELECT CAST(t.Id AS varchar(30)) AS codigoOrigen,
-       CASE t.TipoPersona WHEN 1 THEN 'N' ELSE 'J' END AS tipoPersona,   -- POR VALIDAR valores de TipoPersona
+       CASE t.TipoPersona WHEN 1 THEN 'J' ELSE 'N' END AS tipoPersona,   -- ETipoPersona: 0 NATURAL, 1 JURIDICA
        CASE WHEN pac.TerceroId IS NOT NULL
             THEN CONVERT(varchar(64), HASHBYTES('SHA2_256', @Sal + t.Identificacion), 2)
             ELSE t.Identificacion END AS identificacion,
