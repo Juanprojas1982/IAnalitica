@@ -1,8 +1,8 @@
 # PL-09 · Recaudo sin aplicar (anticipos y giros sin cruzar)
 
-Estado: diseñado a nivel de hipótesis, **bloqueado por DP-8 y por datos reales**. Módulo `CARTERA`. Script `1110_recaudo_sin_aplicar.sql`.
-Preparación (2026-11-16): **no listo.** Sigue bloqueado por DP-8 y el diagnóstico del paso 0; ninguna decisión del dueño lo destraba.
-No implementar hasta ejecutar el diagnóstico del paso 0 contra una base real.
+Estado: **resuelto sin este diseño** en `database/scripts/1046_cartera_roles.sql`. Los créditos sin cruzar restan de la cartera en el rango `SIN CRUZAR` y cada cuenta tiene un rol (`cfg.CuentaRolCartera`). El diseño de abajo (tabla, vistas y métricas propias) queda descartado.
+Limitación conocida: una reversión sin `RelacionadoSourceKey` cuadra en el neto pero infla la cartera bruta. Un pagador con más giros que facturas muestra DSO negativo.
+Diagnóstico (BD de prueba de SaludIPS, corte 21-oct-2026): los giros sin aplicar están en `1306` (5.595 millones); en cuentas débito hay 227 millones sin cruzar, casi todos por comprobantes de nómina. Falta confirmar con un piloto (DP-8).
 
 ## Problema
 `etl.usp_GenerarCorteCartera` toma como documento toda línea de una cuenta con `DetalleCartera IN (1, 2)` y calcula `ValorOriginal` por naturaleza (cuenta débito → `Debito`). Un pago recibido **sin cruzar contra una factura** es un crédito en una cuenta CxC sin `RelacionadoSourceKey`: su `ValorOriginal` es 0 y el `WHERE o.ValorOriginal <> 0` lo descarta.

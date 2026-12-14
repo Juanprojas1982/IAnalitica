@@ -27,6 +27,7 @@ public static class Dimensiones
         new DefinicionDimension("corte", "Fecha de corte", null, null, null, "corte"),
         new DefinicionDimension("rango_edad", "Edad de la cartera", null, null, null, null),
         new DefinicionDimension("tipo_cartera", "Tipo de cartera", null, null, null, null),
+        new DefinicionDimension("rol_cartera", "Clase de cuenta", null, null, null, null),
         new DefinicionDimension("clase_puc", "Clase", null, null, null, null),
         new DefinicionDimension("grupo_resultados", "Grupo", null, null, null, null),
         new DefinicionDimension("grupo_balance", "Grupo del balance", null, null, null, null),
