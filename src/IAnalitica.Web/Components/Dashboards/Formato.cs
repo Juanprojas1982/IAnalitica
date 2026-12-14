@@ -45,7 +45,7 @@ public static class Formato
     public static string Variacion(decimal fraccion) => (fraccion > 0 ? "+" : "") + (fraccion * 100).ToString("0.#", Co) + " %";
 
     /// <summary>Orden canónico de las edades de cartera (el texto no ordena bien: «121-150» &lt; «31-60»).</summary>
-    public static readonly string[] OrdenEdades = { "0-30", "31-60", "61-90", "91-120", "121-150", "151-180", "181-360", ">360" };
+    public static readonly string[] OrdenEdades = { "0-30", "31-60", "61-90", "91-120", "121-150", "151-180", "181-360", ">360", "SIN CRUZAR" };
 
     public static IEnumerable<string> Ordenar(string dimension, IEnumerable<string> claves)
         => dimension == "rango_edad"

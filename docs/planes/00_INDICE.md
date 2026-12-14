@@ -27,7 +27,7 @@ Diseño según D30; implementación con Sonnet, un plan = una rama = un PR. Un c
 | PL-06 | Presupuesto vs. real | — | 1090 | No | **Sí** | — |
 | PL-07 | Comparativos: año anterior y acumulado | — | — | No | **Sí** | — |
 | PL-08 | Deterioro estimado de cartera | PL-04 (versión de configuración en la caché) | 1100 | No | **Sí** | — |
-| PL-09 | Recaudo sin aplicar (anticipos y giros sin cruzar) | PL-01 | 1110 | No | No | DP-8 y diagnóstico con datos reales (paso 0) |
+| PL-09 | Recaudo sin aplicar (anticipos y giros sin cruzar) | — | 1046 | Sí (diseño reducido) | No | Confirmar con un piloto (DP-8) |
 | PL-10 | Ingesta operativa (prestaciones, nómina, inventario) y costos confiables | PL-02 (verificación de módulo, nómina) | 1120 | Sí | **Sí** | P2 solo impide usar `CostoInsumos` |
 | PL-11 | Agendas y oportunidad | PL-10 (solo costo ocioso) | 1130 | Sí | **Sí** | — |
 | PL-12 | Productividad y apoyo diagnóstico | PL-10, PL-11 (dimensiones `profesional`, `especialidad`) | 1140 | Sí | **Sí** | — |
